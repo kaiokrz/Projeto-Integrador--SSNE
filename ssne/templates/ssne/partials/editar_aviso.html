@@ -1,7 +1,7 @@
 {% load crispy_forms_tags %}
 
 <div style="min-width: 300px;">
-    <form method="post" enctype="multipart/form-data">
+    <form id="form-editar-aviso" method="post" enctype="multipart/form-data">
         {% csrf_token %}
         {% crispy form %}
         

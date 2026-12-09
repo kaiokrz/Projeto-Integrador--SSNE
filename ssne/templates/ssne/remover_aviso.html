@@ -1,10 +1,24 @@
 {% extends "base.html" %}
 
-{% block title %}Remover Aviso{% endblock %}
+{% block title %}Remover Aviso | SSNE{% endblock %}
 {% block page-title %}<h3 class="display-3">Remover Aviso</h3>{% endblock %}
 
 {% block content %} 
 <div style="min-width: 300px;">
   {% include "ssne/partials/remover_aviso.html" %}
 </div>
+{% endblock %}
+
+{% block script %}
+const formRemoverAviso = document.querySelector("#form-remover-aviso");
+if (formRemoverAviso && typeof configurarFormAjax === "function") {
+    configurarFormAjax(
+        formRemoverAviso,
+        "{% url 'ajax_remover_aviso' aviso.id %}",
+        "{% url 'ajax_mensagens' %}",
+        function () {
+            window.location.href = "{% url 'index' %}";
+        }
+    );
+}
 {% endblock %}

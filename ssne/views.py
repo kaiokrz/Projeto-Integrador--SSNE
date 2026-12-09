@@ -1,37 +1,75 @@
 from django.shortcuts import render, get_object_or_404, redirect
+from django.http import JsonResponse
 from django.contrib import messages
+from django.contrib.messages import get_messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
+from django.db.models import Q
 from .models import Escola, Setor, Aviso
 from .forms import SetorForm, AvisoForm, MensagemForm, UserCreationForm
 
-from django.db.models import Q
-from .models import Aviso
 
-def index(request):
+def _filtrar_avisos_usuario(request):
     if request.user.is_authenticated:
         if request.user.is_staff or request.user.is_superuser:
-            avisos = Aviso.objects.all()
-        elif request.user.curso:
+            return Aviso.objects.all()
+        if request.user.curso:
             curso_usuario = request.user.curso
-            avisos = Aviso.objects.filter(
+            return Aviso.objects.filter(
                 Q(curso=curso_usuario) | Q(curso__isnull=True) | Q(curso='')
-            ).distinct()  
-        else:
-            avisos = Aviso.objects.filter(Q(curso__isnull=True) | Q(curso=''))
-    else:
-        avisos = Aviso.objects.filter(Q(curso__isnull=True) | Q(curso=''))
-    paginator = Paginator(avisos, 3)  
-    numero_da_pagina = request.GET.get('pagina')  
-    print(numero_da_pagina)
-    numero_da_pagina = numero_da_pagina if numero_da_pagina else 1
+            ).distinct()
+    return Aviso.objects.filter(Q(curso__isnull=True) | Q(curso=''))
+
+
+def index(request):
+    avisos = _filtrar_avisos_usuario(request)
+    paginator = Paginator(avisos, 3)
+    numero_da_pagina = request.GET.get('pagina') or 1
     avisos_paginados = paginator.get_page(numero_da_pagina)
     range_elided = paginator.get_elided_page_range(numero_da_pagina, on_each_side=1, on_ends=1)
 
     context = {
         'avisos': avisos_paginados,
-        'range_elided': range_elided,}
+        'range_elided': range_elided,
+        'total_avisos': avisos.count(),
+        'total_setores': Setor.objects.count(),
+    }
     return render(request, "ssne/index.html", context)
+
+
+def ajax_listar_avisos(request):
+    avisos = _filtrar_avisos_usuario(request)
+    paginator = Paginator(avisos, 3)
+    numero_da_pagina = request.GET.get('pagina') or 1
+    avisos_paginados = paginator.get_page(numero_da_pagina)
+
+    dados_avisos = [
+        {
+            "id": aviso.id,
+            "titulo": aviso.titulo,
+            "conteudo": getattr(aviso, "conteudo", getattr(aviso, "descricao", "")),
+        }
+        for aviso in avisos_paginados
+    ]
+
+    return JsonResponse({
+        "avisos": dados_avisos,
+        "has_previous": avisos_paginados.has_previous(),
+        "has_next": avisos_paginados.has_next(),
+        "previous_page": avisos_paginados.previous_page_number() if avisos_paginados.has_previous() else None,
+        "next_page": avisos_paginados.next_page_number() if avisos_paginados.has_next() else None,
+        "current_page": avisos_paginados.number,
+        "num_pages": paginator.num_pages,
+    }, status=200)
+
+
+def ajax_mensagens(request):
+    lista_mensagens = [
+        {"texto": str(msg), "tags": msg.tags or "info"}
+        for msg in get_messages(request)
+    ]
+    return JsonResponse({"mensagens": lista_mensagens}, status=200)
+
 
 def cadastro(request):
     if request.method == "POST":
@@ -41,11 +79,9 @@ def cadastro(request):
             return redirect("login")
     else:
         form = UserCreationForm()
-    context = {
-        "form":form,
-        }
-    return render(request, "registration/cadastro.html", context)
-    
+    return render(request, "registration/cadastro.html", {"form": form})
+
+
 @login_required
 @permission_required("ssne.add_setor")
 def novo_setor(request):
@@ -57,17 +93,13 @@ def novo_setor(request):
             return redirect("mapa")
     else:
         form = SetorForm()
+    return render(request, "ssne/form_setor.html", {"form": form})
 
-    context = {
-        "form": form,
-    }
-    return render(request, "ssne/form_setor.html", context)
 
 def setor_detalhe(request, id_setor):
-    context = {
-        "setor": get_object_or_404(Setor, id=id_setor),
-    }
+    context = {"setor": get_object_or_404(Setor, id=id_setor)}
     return render(request, "ssne/setor_detalhe.html", context)
+
 
 @login_required
 @permission_required("ssne.change_setor")
@@ -81,12 +113,7 @@ def editar_setor(request, id_setor):
             return redirect("setor_detalhe", id_setor=setor.id)
     else:
         form = SetorForm(instance=setor)
-
-    context = {
-        "form": form,
-        "is_editar": True,
-    }
-    return render(request, "ssne/form_setor.html", context)
+    return render(request, "ssne/form_setor.html", {"form": form, "is_editar": True})
 
 
 @login_required
@@ -97,9 +124,7 @@ def remover_setor(request, id_setor):
         setor.delete()
         messages.success(request, 'Setor removido com sucesso!')
         return redirect("mapa")
-    else:
-        context = {"titulo_objeto": setor.nome}
-        return render(request, "ssne/confirmar_remocao.html", context)
+    return render(request, "ssne/confirmar_remocao.html", {"titulo_objeto": setor.nome})
 
 
 @login_required
@@ -115,11 +140,7 @@ def criar_aviso(request):
             return redirect("index")
     else:
         form = AvisoForm()
-
-    context = {
-        "form": form,
-    }
-    return render(request, "ssne/criar_aviso.html", context)
+    return render(request, "ssne/criar_aviso.html", {"form": form})
 
 
 @login_required
@@ -134,12 +155,7 @@ def editar_aviso(request, id_aviso):
             return redirect("index")
     else:
         form = AvisoForm(instance=aviso)
-
-    context = {
-        "form": form,
-        "is_editar": True,
-    }
-    return render(request, "ssne/editar_aviso.html", context)
+    return render(request, "ssne/editar_aviso.html", {"form": form, "is_editar": True, "aviso": aviso})
 
 
 @login_required
@@ -150,10 +166,23 @@ def remover_aviso(request, id_aviso):
         aviso.delete()
         messages.success(request, 'Aviso removido com sucesso!')
         return redirect("index")
-    else:
-        context = {"titulo_objeto": aviso.titulo}
-        return render(request, "ssne/remover_aviso.html", context)
-    
+    return render(request, "ssne/remover_aviso.html", {"titulo_objeto": aviso.titulo, "aviso": aviso})
+
+
+def ajax_remover_aviso(request, id_aviso):
+    if not request.user.is_authenticated:
+        return JsonResponse({"mensagem": "Usuário não autenticado!"}, status=401)
+    if not request.user.has_perm("ssne.delete_aviso"):
+        return JsonResponse({"mensagem": "Usuário não autorizado!"}, status=403)
+    if request.method != "POST":
+        return JsonResponse({"mensagem": "Método não permitido."}, status=405)
+
+    aviso = get_object_or_404(Aviso, id=id_aviso)
+    aviso.delete()
+    messages.success(request, "Aviso removido com sucesso!")
+    return JsonResponse({"mensagem": "Aviso removido com sucesso!"}, status=200)
+
+
 def contato(request):
     form = MensagemForm(request.POST or None)
     if request.method == "POST" and form.is_valid():
@@ -162,5 +191,56 @@ def contato(request):
         return redirect("contato")
     return render(request, "ssne/contato.html", {"form": form})
 
+
+def ajax_contato(request):
+    if request.method != "POST":
+        return JsonResponse({"mensagem": "Método não permitido."}, status=405)
+
+    form = MensagemForm(request.POST)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Mensagem enviada com sucesso. Obrigado pela contribuição!")
+        return JsonResponse({"mensagem": "Mensagem enviada com sucesso!"}, status=201)
+
+    return JsonResponse({"mensagem": "Verifique os campos preenchidos.", "erros": form.errors}, status=400)
+
+
 def mapa(request):
     return render(request, "ssne/mapa.html")
+
+
+def ajax_criar_aviso(request):
+    if not request.user.is_authenticated:
+        return JsonResponse({"mensagem": "Usuário não autenticado!"}, status=401)
+    if not request.user.has_perm("ssne.add_aviso"):
+        return JsonResponse({"mensagem": "Usuário não autorizado!"}, status=403)
+    if request.method != "POST":
+        return JsonResponse({"mensagem": "Método não permitido."}, status=405)
+
+    form = AvisoForm(request.POST, request.FILES)
+    if form.is_valid():
+        aviso = form.save(commit=False)
+        aviso.autor = request.user
+        aviso.save()
+        messages.success(request, "Aviso publicado com sucesso!")
+        return JsonResponse({"mensagem": "Aviso publicado com sucesso!", "id": aviso.id}, status=201)
+
+    return JsonResponse({"mensagem": "Verifique os campos do aviso.", "erros": form.errors}, status=400)
+
+
+def ajax_editar_aviso(request, id_aviso):
+    if not request.user.is_authenticated:
+        return JsonResponse({"mensagem": "Usuário não autenticado!"}, status=401)
+    if not request.user.has_perm("ssne.change_aviso"):
+        return JsonResponse({"mensagem": "Usuário não autorizado!"}, status=403)
+    if request.method != "POST":
+        return JsonResponse({"mensagem": "Método não permitido."}, status=405)
+
+    aviso = get_object_or_404(Aviso, id=id_aviso)
+    form = AvisoForm(request.POST, request.FILES, instance=aviso)
+    if form.is_valid():
+        form.save()
+        messages.success(request, "Aviso editado com sucesso!")
+        return JsonResponse({"mensagem": "Aviso editado com sucesso!", "id": aviso.id}, status=200)
+
+    return JsonResponse({"mensagem": "Verifique os campos do aviso.", "erros": form.errors}, status=400)

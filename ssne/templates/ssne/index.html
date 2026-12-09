@@ -59,61 +59,75 @@
                     </ul>
                     {% endif %}
                 </header>
-                <nav aria-label="Page navigation example">
+
+                <nav aria-label="Paginação superior" id="paginacao-topo">
+                    {% if avisos.paginator.num_pages > 1 %}
                     <ul class="pagination">
-                    {% if avisos.has_previous %}
+                        {% if avisos.has_previous %}
                         <li class="page-item">
-                            <a class="page-link" href="?pagina={{ avisos.previous_page_number }}" aria-label="Anterior">
-                            <span aria-hidden="true">&laquo;</span>
+                            <a class="page-link ajax-page-link" href="?pagina={{ avisos.previous_page_number }}" data-pagina="{{ avisos.previous_page_number }}" aria-label="Anterior">
+                                <span aria-hidden="true">&laquo;</span>
                             </a>
                         </li>
-                    {% endif %}
-                    {% for page in range_elided %}
-                        <li class="page-item"><a class="page-link" href="?pagina={{ page }}">{{ page }}</a></li>
-                    {% endfor %}
-                    {% if avisos.has_next %}
+                        {% endif %}
+                        {% for page in range_elided %}
+                            {% if page == '…' or page == '...' %}
+                                <li class="page-item disabled"><span class="page-link">…</span></li>
+                            {% else %}
+                                <li class="page-item {% if page == avisos.number %}active{% endif %}">
+                                    <a class="page-link ajax-page-link" href="?pagina={{ page }}" data-pagina="{{ page }}">{{ page }}</a>
+                                </li>
+                            {% endif %}
+                        {% endfor %}
+                        {% if avisos.has_next %}
                         <li class="page-item">
-                            <a class="page-link" href="?pagina={{ avisos.next_page_number }}" aria-label="Próxima">
+                            <a class="page-link ajax-page-link" href="?pagina={{ avisos.next_page_number }}" data-pagina="{{ avisos.next_page_number }}" aria-label="Próxima">
                                 <span aria-hidden="true">&raquo;</span>
                             </a>
                         </li>
-                    {% endif %}
-                    </ul>
-                </nav>
-
-                {% for aviso in avisos %}
-                <article class="box post ssne-notice-card">
-                    <header>
-                        <div class="ssne-notice-meta">
-                            <span>{{ aviso.data_publicacao|date:'d/m/Y' }}</span>
-                            <span>{% if aviso.curso %}{{ aviso.get_curso_display }}{% else %}Todos os cursos{% endif %}</span>
-                        </div>
-                        <h2>{{ aviso.titulo }}</h2>
-                    </header>
-                    {% if aviso.imagem %}<div class="image featured ssne-notice-image"><img src="{{ aviso.imagem.url }}" alt="{{ aviso.titulo }}" /></div>{% endif %}
-                    <div class="ssne-richtext">{{ aviso.conteudo|safe }}</div>
-                    {% if perms.ssne.change_aviso or perms.ssne.delete_aviso %}
-                    <ul class="actions">
-                        {% if perms.ssne.change_aviso %}<li><a href="{% url 'editar_aviso' aviso.id %}" class="button small icon solid fa-pen">Editar</a></li>{% endif %}
-                        {% if perms.ssne.delete_aviso %}<li><a href="{% url 'remover_aviso' aviso.id %}" class="button small alt icon solid fa-trash">Remover</a></li>{% endif %}
+                        {% endif %}
                     </ul>
                     {% endif %}
-                </article>
-                {% empty %}
-                <article class="box post ssne-empty-state">
-                    <div class="ssne-icon-box icon solid fa-bullhorn"></div>
-                    <h3>Nenhum aviso publicado ainda</h3>
-                    <p>Quando houver um comunicado relevante para os estudantes, ele aparecerá aqui.</p>
-                </article>
-                {% endfor %}
-
-                {% if avisos.paginator.num_pages > 1 %}
-                <nav class="ssne-pagination" aria-label="Paginação dos avisos">
-                    {% if avisos.has_previous %}<a href="?pagina={{ avisos.previous_page_number }}#avisos" class="icon solid fa-angle-left" aria-label="Página anterior"></a>{% endif %}
-                    {% for pagina in avisos.paginator.page_range %}<a class="{% if pagina == avisos.number %}active{% endif %}" href="?pagina={{ pagina }}#avisos">{{ pagina }}</a>{% endfor %}
-                    {% if avisos.has_next %}<a href="?pagina={{ avisos.next_page_number }}#avisos" class="icon solid fa-angle-right" aria-label="Próxima página"></a>{% endif %}
                 </nav>
-                {% endif %}
+                <div id="lista-avisos-container">
+                    {% for aviso in avisos %}
+                    <article class="box post ssne-notice-card" id="aviso-card-{{ aviso.id }}">
+                        <header>
+                            <div class="ssne-notice-meta">
+                                <span>{{ aviso.data_publicacao|date:'d/m/Y' }}</span>
+                                <span>{% if aviso.curso %}{{ aviso.get_curso_display }}{% else %}Todos os cursos{% endif %}</span>
+                            </div>
+                            <h2>{{ aviso.titulo }}</h2>
+                        </header>
+                        {% if aviso.imagem %}<div class="image featured ssne-notice-image"><img src="{{ aviso.imagem.url }}" alt="{{ aviso.titulo }}" /></div>{% endif %}
+                        <div class="ssne-richtext">{{ aviso.conteudo|safe }}</div>
+                        {% if perms.ssne.change_aviso or perms.ssne.delete_aviso %}
+                        <ul class="actions">
+                            {% if perms.ssne.change_aviso %}<li><a href="{% url 'editar_aviso' aviso.id %}" class="button small icon solid fa-pen">Editar</a></li>{% endif %}
+                            {% if perms.ssne.delete_aviso %}
+                            <li>
+                                <a href="{% url 'remover_aviso' aviso.id %}" class="button small alt icon solid fa-trash">Remover</a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                        {% endif %}
+                    </article>
+                    {% empty %}
+                    <article class="box post ssne-empty-state">
+                        <div class="ssne-icon-box icon solid fa-bullhorn"></div>
+                        <h3>Nenhum aviso publicado ainda</h3>
+                        <p>Quando houver um comunicado relevante para os estudantes, ele aparecerá aqui.</p>
+                    </article>
+                    {% endfor %}
+                </div>
+
+                <nav class="ssne-pagination" id="paginacao-rodape" aria-label="Paginação dos avisos">
+                    {% if avisos.paginator.num_pages > 1 %}
+                        {% if avisos.has_previous %}<a href="?pagina={{ avisos.previous_page_number }}#avisos" data-pagina="{{ avisos.previous_page_number }}" class="icon solid fa-angle-left ajax-page-link" aria-label="Página anterior"></a>{% endif %}
+                        {% for pagina in avisos.paginator.page_range %}<a class="{% if pagina == avisos.number %}active{% endif %} ajax-page-link" href="?pagina={{ pagina }}#avisos" data-pagina="{{ pagina }}">{{ pagina }}</a>{% endfor %}
+                        {% if avisos.has_next %}<a href="?pagina={{ avisos.next_page_number }}#avisos" data-pagina="{{ avisos.next_page_number }}" class="icon solid fa-angle-right ajax-page-link" aria-label="Próxima página"></a>{% endif %}
+                    {% endif %}
+                </nav>
             </div>
 
             <div id="sidebar" class="col-4 col-12-medium">
@@ -134,7 +148,7 @@
                     <div class="ssne-stat-grid">
                         <div class="ssne-stat"><strong>{{ total_blocos }}</strong><span>blocos</span></div>
                         <div class="ssne-stat"><strong>{{ total_setores }}</strong><span>setores</span></div>
-                        <div class="ssne-stat"><strong>{{ total_avisos }}</strong><span>avisos</span></div>
+                        <div class="ssne-stat"><strong id="contador-avisos">{{ total_avisos|default:avisos.paginator.count }}</strong><span>avisos</span></div>
                     </div>
                     <ul class="actions"><li><a href="{% url 'mapa' %}" class="button icon solid fa-map">Ver diretório</a></li></ul>
                 </section>
@@ -151,4 +165,8 @@
         </div>
     </div>
 </section>
+{% endblock %}
+
+{% block script %}
+iniciarPaginacaoAvisosAjax("{% url 'index' %}");
 {% endblock %}

@@ -56,16 +56,16 @@
             </div>
         </section>
 
-        {% if messages %}
-        <div class="ssne-messages container" aria-live="polite">
-            {% for message in messages %}
-            <div class="ssne-alert ssne-alert-{{ message.tags|default:'info' }}">
-                <span>{{ message }}</span>
-                <a href="#" class="ssne-alert-close" aria-label="Fechar">&times;</a>
-            </div>
-            {% endfor %}
+        <div id="div-mensagens" class="ssne-messages container" aria-live="polite">
+            {% if messages %}
+                {% for message in messages %}
+                <div class="ssne-alert ssne-alert-{{ message.tags|default:'info' }}">
+                    <span>{{ message }}</span>
+                    <a href="#" class="ssne-alert-close" aria-label="Fechar" onclick="this.parentElement.remove(); return false;">&times;</a>
+                </div>
+                {% endfor %}
+            {% endif %}
         </div>
-        {% endif %}
 
         <main>{% block content %}{% endblock %}</main>
 
@@ -100,7 +100,11 @@
             </div>
         </section>
     </div>
-    <script src="{% static 'ssne/js/jquery.min.js' %}"></script>
-    <script src="{% static 'ssne/js/browser.min.js' %}"></script>
+    <script defer src="{% static 'ssne/js/script.js' %}"></script>
+    <script>
+        window.addEventListener("DOMContentLoaded", () => {
+            {% block script %}{% endblock %}
+        });
+    </script>
 </body>
 </html>

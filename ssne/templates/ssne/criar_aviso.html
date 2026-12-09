@@ -5,10 +5,17 @@
 
 <h1 class="h4 mb-4">{% if is_editar %}Editar Aviso{% else %}Publicar novo Aviso{% endif %}</h1>
 
-<form method="POST" enctype="multipart/form-data">
+<form id="form-aviso" method="POST" enctype="multipart/form-data">
     {% csrf_token %}
     {% crispy form %}
 </form>
 {{ form.media }}
 
+{% endblock %}
+
+{% block script %}
+const formAviso = document.querySelector("#form-aviso");
+const urlAvisoAjax = {% if is_editar and aviso %}"{% url 'ajax_editar_aviso' aviso.id %}"{% else %}"{% url 'ajax_criar_aviso' %}"{% endif %};
+
+configurarFormAjax(formAviso, urlAvisoAjax, "{% url 'ajax_mensagens' %}");
 {% endblock %}

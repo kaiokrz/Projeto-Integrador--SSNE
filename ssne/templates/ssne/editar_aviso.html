@@ -1,11 +1,25 @@
 {% extends "base.html" %}
 {% load crispy_forms_tags %}
 
-{% block title %}Editar aviso{% endblock %}
+{% block title %}Editar aviso | SSNE{% endblock %}
 {% block page-title %}<h3 class="display-3">Editar aviso</h3>{% endblock %}
 
 {% block content %}
 <div style="min-width: 300px;">
   {% include "ssne/partials/editar_aviso.html" %}
 </div>
+{% endblock %}
+
+{% block script %}
+const formEditarAviso = document.querySelector("#form-editar-aviso");
+if (formEditarAviso && typeof configurarFormAjax === "function") {
+    configurarFormAjax(
+        formEditarAviso,
+        "{% url 'ajax_editar_aviso' aviso.id %}",
+        "{% url 'ajax_mensagens' %}",
+        function () {
+            window.location.href = "{% url 'index' %}";
+        }
+    );
+}
 {% endblock %}
