@@ -65,7 +65,7 @@
                     <ul class="pagination">
                         {% if avisos.has_previous %}
                         <li class="page-item">
-                            <a class="page-link ajax-page-link" href="?pagina={{ avisos.previous_page_number }}" data-pagina="{{ avisos.previous_page_number }}" aria-label="Anterior">
+                            <a class="page-link" href="?pagina={{ avisos.previous_page_number }}" aria-label="Anterior">
                                 <span aria-hidden="true">&laquo;</span>
                             </a>
                         </li>
@@ -75,13 +75,13 @@
                                 <li class="page-item disabled"><span class="page-link">…</span></li>
                             {% else %}
                                 <li class="page-item {% if page == avisos.number %}active{% endif %}">
-                                    <a class="page-link ajax-page-link" href="?pagina={{ page }}" data-pagina="{{ page }}">{{ page }}</a>
+                                    <a class="page-link" href="?pagina={{ page }}">{{ page }}</a>
                                 </li>
                             {% endif %}
                         {% endfor %}
                         {% if avisos.has_next %}
                         <li class="page-item">
-                            <a class="page-link ajax-page-link" href="?pagina={{ avisos.next_page_number }}" data-pagina="{{ avisos.next_page_number }}" aria-label="Próxima">
+                            <a class="page-link" href="?pagina={{ avisos.next_page_number }}" aria-label="Próxima">
                                 <span aria-hidden="true">&raquo;</span>
                             </a>
                         </li>
@@ -123,9 +123,9 @@
 
                 <nav class="ssne-pagination" id="paginacao-rodape" aria-label="Paginação dos avisos">
                     {% if avisos.paginator.num_pages > 1 %}
-                        {% if avisos.has_previous %}<a href="?pagina={{ avisos.previous_page_number }}#avisos" data-pagina="{{ avisos.previous_page_number }}" class="icon solid fa-angle-left ajax-page-link" aria-label="Página anterior"></a>{% endif %}
-                        {% for pagina in avisos.paginator.page_range %}<a class="{% if pagina == avisos.number %}active{% endif %} ajax-page-link" href="?pagina={{ pagina }}#avisos" data-pagina="{{ pagina }}">{{ pagina }}</a>{% endfor %}
-                        {% if avisos.has_next %}<a href="?pagina={{ avisos.next_page_number }}#avisos" data-pagina="{{ avisos.next_page_number }}" class="icon solid fa-angle-right ajax-page-link" aria-label="Próxima página"></a>{% endif %}
+                        {% if avisos.has_previous %}<a href="?pagina={{ avisos.previous_page_number }}#avisos" class="icon solid fa-angle-left" aria-label="Página anterior"></a>{% endif %}
+                        {% for pagina in avisos.paginator.page_range %}<a class="{% if pagina == avisos.number %}active{% endif %}" href="?pagina={{ pagina }}#avisos">{{ pagina }}</a>{% endfor %}
+                        {% if avisos.has_next %}<a href="?pagina={{ avisos.next_page_number }}#avisos" class="icon solid fa-angle-right" aria-label="Próxima página"></a>{% endif %}
                     {% endif %}
                 </nav>
             </div>
@@ -165,8 +165,4 @@
         </div>
     </div>
 </section>
-{% endblock %}
-
-{% block script %}
-iniciarPaginacaoAvisosAjax("{% url 'index' %}");
 {% endblock %}

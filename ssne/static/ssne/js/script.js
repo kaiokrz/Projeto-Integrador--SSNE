@@ -30,37 +30,6 @@ function buscarMensagens(urlMensagens) {
         .catch(erro => console.error("Erro ao buscar mensagens:", erro));
 }
 
-function iniciarPaginacaoAvisosAjax(urlBase) {
-    const containerAvisos = document.querySelector("#lista-avisos-container");
-    if (!containerAvisos) return;
-
-    document.addEventListener("click", function (evento) {
-        const link = evento.target.closest(".ajax-page-link");
-        if (!link) return;
-
-        evento.preventDefault();
-        const pagina = link.dataset.pagina;
-
-        fetch(`${urlBase}?pagina=${pagina}`)
-            .then(response => response.text())
-            .then(html => {
-                const doc = new DOMParser().parseFromString(html, "text/html");
-                const novoContainer = doc.querySelector("#lista-avisos-container");
-                const novaPagTopo = doc.querySelector("#paginacao-topo");
-                const novaPagRodape = doc.querySelector("#paginacao-rodape");
-
-                if (novoContainer) containerAvisos.innerHTML = novoContainer.innerHTML;
-
-                const pagTopoAtual = document.querySelector("#paginacao-topo");
-                if (novaPagTopo && pagTopoAtual) pagTopoAtual.innerHTML = novaPagTopo.innerHTML;
-
-                const pagRodapeAtual = document.querySelector("#paginacao-rodape");
-                if (novaPagRodape && pagRodapeAtual) pagRodapeAtual.innerHTML = novaPagRodape.innerHTML;
-            })
-            .catch(erro => console.error("Erro ao paginar:", erro));
-    });
-}
-
 function configurarFormAjax(form, url, urlMensagens = null, callbackSucesso = null) {
     if (!form) return;
 
