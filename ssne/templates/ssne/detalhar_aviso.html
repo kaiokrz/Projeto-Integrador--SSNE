@@ -1,10 +1,40 @@
-{% extends "ssne/base.html" %}
+{% extends "base.html" %}
 
-{% block title %}Detalhar aviso{% endblock %}
-{% block page-title %}<h3 class="display-3">Detalhar Livro</h3>{% endblock %}
+{% block title %}Detalhar aviso | SSNE{% endblock %}
 
-{% block dashboard-content %}
-<div style="min-width: 300px;">
-  {% include "ssne/_detalhar_aviso.html" %}
-</div>
+{% block content %}
+<section id="main">
+    <div class="container">
+        <div class="row justify-content-center">
+            <div class="col-8 col-12-medium">
+                <article class="box post ssne-notice-card">
+                    <header>
+                        <div class="ssne-notice-meta">
+                            <span>{{ aviso.data_publicacao|date:'d/m/Y' }}</span>
+                            <span>{% if aviso.curso %}{{ aviso.get_curso_display }}{% else %}Todos os cursos{% endif %}</span>
+                        </div>
+                        <h2>{{ aviso.titulo }}</h2>
+                    </header>
+
+                    {% if aviso.imagem %}
+                    <div class="image featured ssne-notice-image">
+                        <img src="{{ aviso.imagem.url }}" alt="{{ aviso.titulo }}" />
+                    </div>
+                    {% endif %}
+
+                    <div class="ssne-richtext">
+                        {{ aviso.conteudo|safe }}
+                    </div>
+
+                    <ul class="actions" style="margin-top: 1.5rem;">
+                        <li><a href="{% url 'index' %}" class="button small alt icon solid fa-arrow-left">Voltar</a></li>
+                        {% if perms.ssne.change_aviso %}
+                        <li><a href="{% url 'editar_aviso' aviso.id %}" class="button small icon solid fa-pen">Editar</a></li>
+                        {% endif %}
+                    </ul>
+                </article>
+            </div>
+        </div>
+    </div>
+</section>
 {% endblock %}
