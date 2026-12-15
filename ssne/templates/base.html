@@ -46,10 +46,13 @@
                         <span class="ssne-account-label">Acesso atual</span>
                         <strong>{{ user.get_full_name|default:user.username }}</strong>
                         {% if user.curso %}<span>{{ user.get_curso_display }}</span>{% endif %}
-                        <form method="post" action="{% url 'logout' %}">
-                            {% csrf_token %}
-                            <button type="submit" class="ssne-logout-button">Sair</button>
-                        </form>
+                        <div class="ssne-account-actions">
+                            <a href="{% url 'password_change' %}" class="ssne-change-password-link">Trocar senha</a>
+                            <form method="post" action="{% url 'logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="ssne-logout-button">Sair</button>
+                            </form>
+                        </div>
                     </div>
                     {% endif %}
                 </div>
@@ -107,4 +110,5 @@
         });
     </script>
 </body>
+
 </html>
