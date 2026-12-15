@@ -40,25 +40,31 @@ class Bloco(models.Model):
     def __str__(self):
         return self.nome
 
-
-class Setor(models.Model):
+class Sala(models.Model):
     class Categoria(models.TextChoices):
-        SALA_AULA = 'SALA', 'Sala de aula'
-        SECRETARIA = 'SECRE', 'Secretaria'
-        COORDENACAO = 'COORD', 'Coordenação'
-        LABORATORIO = 'LAB', 'Laboratório'
-        BIBLIOTECA = 'BIBLIO', 'Biblioteca'
-        CANTINA = 'CANT', 'Cantina/Refeitório'
-        OUTRO = 'OUTRO', 'Outro'
-
+            SALA_AULA = 'SALA', 'Sala de aula'
+            SECRETARIA = 'SECRE', 'Secretaria'
+            COORDENACAO = 'COORD', 'Coordenação'
+            LABORATORIO = 'LAB', 'Laboratório'
+            BIBLIOTECA = 'BIBLIO', 'Biblioteca'
+            CANTINA = 'CANT', 'Cantina/Refeitório'
+            OUTRO = 'OUTRO', 'Outro'
+    
     nome = models.CharField(max_length=100)
-    bloco = models.ForeignKey(Bloco, on_delete=models.CASCADE, related_name="setores")
+    bloco = models.ForeignKey(Bloco, on_delete=models.CASCADE, related_name="salas")
     categoria = models.CharField(max_length=10, choices=Categoria.choices, default=Categoria.OUTRO)
     descricao = models.TextField(blank=True)
+    
+    def __str__(self):
+        return f"{self.bloco.nome}-{self.nome}"
+    
+class Setor(models.Model):
+    nome = models.CharField(max_length=100)
+    descricao = models.TextField(blank=True)
+    sala = models.ForeignKey(Sala, on_delete=models.CASCADE, related_name="setores", null=True)
 
     def __str__(self):
-        return f"{self.nome} ({self.bloco.nome})"
-
+        return f"{self.nome}"
 
 class Aviso(models.Model):
     titulo = models.CharField(max_length=150)

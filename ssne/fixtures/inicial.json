@@ -1,0 +1,10 @@
+[
+  {
+    "model": "ssne.sala",
+    "pk": 1,
+    "fields": {
+      "nome": "101",
+      "bloco": "A",
+      "descricao": "Sala de aula, disponível para uso sob reserva"
+    }}
+]

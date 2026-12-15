@@ -5,7 +5,7 @@ from django.contrib.messages import get_messages
 from django.contrib.auth.decorators import login_required, permission_required
 from django.core.paginator import Paginator
 from django.db.models import Q
-from .models import Escola, Setor, Aviso
+from .models import Escola, Setor, Aviso, Bloco, Sala
 from .forms import SetorForm, AvisoForm, MensagemForm, UserCreationForm
 
 
@@ -206,7 +206,25 @@ def ajax_contato(request):
 
 
 def mapa(request):
-    return render(request, "ssne/mapa.html")
+    salas = Sala.objects.all()
+
+    sala_id = request.GET.get("sala")
+    sala_selecionada = int(sala_id) if sala_id else None
+    termo = request.GET.get("busca", "")
+
+    setores = Setor.objects.select_related("sala").all()
+    if termo:
+        setores = setores.filter(nome__icontains=termo)
+    if sala_selecionada:
+        setores = setores.filter(sala_id=sala_selecionada)
+
+    context = {
+        "salas": salas,
+        "sala_selecionada": sala_selecionada,
+        "setores": setores,
+        "termo": termo,
+    }
+    return render(request, "ssne/mapa.html", context)
 
 
 def ajax_criar_aviso(request):

@@ -1,1 +1,56 @@
-<h1>EM OBRAS</h1>
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Mapa do Campus{% endblock %}
+{% block content %}
+<link rel="stylesheet" href="{% static 'ssne/css/main.css' %}" />
+
+<h1 class="h3 mb-4">Mapa do Campus</h1>
+
+<form method="GET" class="row g-2 mb-4">
+    <div class="col-md-5">
+        <input type="" name="busca" value="{{ termo }}" class="form-control" placeholder="Buscar sala">
+    </div>
+    <div class="col-md-4">
+        <select name="sala" class="form-select">
+            <option value="">Todas as salas</option>
+            {% for sala in salas %}
+            <option value="{{ sala.id }}" {% if sala.id == sala_selecionado %}selected{% endif %}>{{ sala.nome }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    <div class="col-md-3">
+        <button class="btn btn-primary w-100" type="submit">Filtrar</button>
+    </div>
+</form>
+
+<div class="mapa-container mb-4">
+    <img src="{% static 'ssne/img/mapaba.png' %}" class="mapa-imagem" alt="Mapa esquemático do campus">
+    {% for setor in setores %}
+    <a href="{% url 'sala_detalhe' setor.id %}"
+       class="mapa-pin"
+       style="left: {{ sala.posicao_x }}%; top: {{ sala.posicao_y }}%;"
+       title="{{ sala.nome }}">
+        <span class="mapa-pin-ponto"></span>
+        <span class="mapa-pin-label">{{ sala.nome }}</span>
+    </a><var></var>
+    {% endfor %}
+</div>
+
+<h2 class="h5">Salas encontradas</h2>
+<ul class="list-group mb-4">
+    {% for sala in salas %}
+    <li class="list-group-item d-flex justify-content-between align-items-center">
+        <a href="{% url 'sala_detalhe' sala.id %}">{{ sala.nome }}</a>
+        <span class="badge bg-secondary">{{ setor.bloco.nome }} &middot; {{ sala.get_categoria_display }}</span>
+    </li>
+    {% empty %}
+    <li class="list-group-item">Nenhuma sala encontrada.</li>
+    {% endfor %}
+</ul>
+
+{% if perms.ssne.add_setor %}
+<a href="{% url 'novo_setor' %}" class="btn btn-outline-primary">+ Cadastrar novo setor</a>
+{% endif %}
+
+{% endblock %}
+
