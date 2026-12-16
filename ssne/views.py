@@ -7,7 +7,7 @@ from django.core.paginator import Paginator
 from django.db.models import Q
 from .models import Escola, Setor, Aviso, Bloco, Sala
 from .forms import SetorForm, AvisoForm, MensagemForm, UserCreationForm
-
+import json
 
 def _filtrar_avisos_usuario(request):
     if request.user.is_authenticated:
@@ -207,22 +207,18 @@ def ajax_contato(request):
 
 def mapa(request):
     salas = Sala.objects.all()
-
-    sala_id = request.GET.get("sala")
-    sala_selecionada = int(sala_id) if sala_id else None
-    termo = request.GET.get("busca", "")
+    sala_busca = request.GET.get("salabusca")
+    sala_selecionada = sala_busca if sala_busca else None
 
     setores = Setor.objects.select_related("sala").all()
-    if termo:
-        setores = setores.filter(nome__icontains=termo)
-    if sala_selecionada:
-        setores = setores.filter(sala_id=sala_selecionada)
+    if sala_busca:
+        sala_selecionada = salas.filter(nome__icontains=sala_busca)
 
     context = {
         "salas": salas,
         "sala_selecionada": sala_selecionada,
         "setores": setores,
-        "termo": termo,
+        "sala_busca" : sala_busca
     }
     return render(request, "ssne/mapa.html", context)
 

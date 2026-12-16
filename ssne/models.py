@@ -1,6 +1,7 @@
 from django.db import models
 from tinymce.models import HTMLField
 from django.contrib.auth.models import AbstractUser
+from django.core.validators import MaxValueValidator, MinValueValidator
 
 class Escola(models.Model):
     titulo = models.CharField(max_length=300)
@@ -51,9 +52,11 @@ class Sala(models.Model):
             OUTRO = 'OUTRO', 'Outro'
     
     nome = models.CharField(max_length=100)
-    bloco = models.ForeignKey(Bloco, on_delete=models.CASCADE, related_name="salas")
+    bloco = models.ForeignKey(Bloco, on_delete=models.CASCADE, related_name="salas", null=True)
     categoria = models.CharField(max_length=10, choices=Categoria.choices, default=Categoria.OUTRO)
     descricao = models.TextField(blank=True)
+    posicao_x = models.IntegerField(default=10, validators=[ MinValueValidator(0), MaxValueValidator(100)]) 
+    posicao_y = models.IntegerField(default=90, validators=[ MinValueValidator(0), MaxValueValidator(100)])
     
     def __str__(self):
         return f"{self.bloco.nome}-{self.nome}"

@@ -1,10 +1,109 @@
 [
   {
-    "model": "ssne.sala",
+    "model": "ssne.Sala",
     "pk": 1,
     "fields": {
-      "nome": "101",
-      "bloco": "A",
-      "descricao": "Sala de aula, disponível para uso sob reserva"
+      "nome": "201",
+      "descricao": "Sala do Neabi",
+      "posicao_x": 20,
+      "posicao_y": 20
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 2,
+    "fields": {
+      "nome": "202",
+      "descricao": "Sala dos professores de informática"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 3,
+    "fields": {
+      "nome": "203",
+      "descricao": "Laboratório de informática"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 4,
+    "fields": {
+      "nome": "204",
+      "descricao": "Laboratório de informática"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 5,
+    "fields": {
+      "nome": "205",
+      "descricao": "Sala Multimídia"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 6,
+    "fields": {
+      "nome": "206",
+      "descricao": "Laboratório de informática"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 7,
+    "fields": {
+      "nome": "207",
+      "descricao": "Sala de Atos"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 8,
+    "fields": {
+      "nome": "208",
+      "descricao": "Sala dos professores de ciências da natureza"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 9,
+    "fields": {
+      "nome": "209",
+      "descricao": "Sala de aula"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 10,
+    "fields": {
+      "nome": "210",
+      "descricao": "Sala de aula"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 11,
+    "fields": {
+      "nome": "211",
+      "descricao": "Sala de aula"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 12,
+    "fields": {
+      "nome": "212",
+      "descricao": "Sala de aula"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 13,
+    "fields": {
+      "nome": "213",
+      "descricao": "Copa (exclusiva para professores)"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 14,
+    "fields": {
+      "nome": "214",
+      "descricao": "Laboratório de informática"
+    }},
+  {
+    "model": "ssne.Sala",
+    "pk": 15,
+    "fields": {
+      "nome": "Laboratório de Operações Unitárias",
+      "descricao": "Laboratório de informática destinado exclusivamente a alunos do curso de informática"
     }}
 ]
