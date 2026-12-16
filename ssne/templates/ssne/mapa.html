@@ -8,10 +8,10 @@
 
 <form method="GET" class="row g-2 mb-4">
     <div class="col-md-4">
-        <select name="salabusca" class="form-select">
+        <select name="salabusca" class="form-select" id="salabusca">
             <option value="">Selecione uma sala</option>
             {% for sala in salas %}
-            <option value="{{ sala.id }}" {% if sala.id == sala_selecionado %}selected{% endif %}>{{ sala.nome }}</option>
+            <option value="{{ sala.id }}" {% if sala == sala_selecionada %}selected{% endif %}>{{ sala.nome }}</option>
             {% endfor %}
         </select>
     </div>
@@ -23,7 +23,7 @@
 <div class="mapa-container mb-4">
     <img src="{% static 'ssne/img/mapaba.png' %}" class="mapa-imagem" alt="Mapa esquemático do campus">
     {% for sala in salas %}
-    {% if sala == sala_busca %}
+    {% if sala == sala_selecionada %}
     <a href="#"
        class="mapa-pin"
        style="left: {{ sala.posicao_x }}%; top: {{ sala.posicao_y }}%;"
@@ -37,7 +37,7 @@
 
 <h2 class="h5">Salas encontradas</h2>
 <ul class="list-group mb-4">
-    {% for sala in sala_selecionada %}
+    {% for sala in salas %}
         <span class="badge bg-secondary">{{ sala.nome }} &middot; {{ sala.descricao }}</span>
     {% empty %}
     <li class="list-group-item">Nenhuma sala encontrada.</li>

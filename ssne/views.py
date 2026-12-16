@@ -207,12 +207,21 @@ def ajax_contato(request):
 
 def mapa(request):
     salas = Sala.objects.all()
-    sala_busca = request.GET.get("salabusca")
-    sala_selecionada = sala_busca if sala_busca else None
-
+    sala_busca = ''
+    if request.method == 'POST':
+        sala_busca = request.POST.get('salabusca') 
     setores = Setor.objects.select_related("sala").all()
-    if sala_busca:
-        sala_selecionada = salas.filter(nome__icontains=sala_busca)
+    salabusca = request.GET.get('salabusca', '')
+    
+    try:
+        sala_id = int(salabusca)
+    except (TypeError, ValueError):
+        sala_id = None
+
+    sala_selecionada = (
+        Sala.objects.filter(pk=sala_id).first()
+        if sala_id is not None else None
+    )
 
     context = {
         "salas": salas,

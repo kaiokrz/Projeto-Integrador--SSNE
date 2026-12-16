@@ -5,43 +5,53 @@
     "fields": {
       "nome": "201",
       "descricao": "Sala do Neabi",
-      "posicao_x": 20,
-      "posicao_y": 20
+      "posicao_x": 35,
+      "posicao_y": 15
     }},
   {
     "model": "ssne.Sala",
     "pk": 2,
     "fields": {
       "nome": "202",
-      "descricao": "Sala dos professores de informática"
+      "descricao": "Sala dos professores de informática",
+      "posicao_x": 40,
+      "posicao_y": 35
     }},
   {
     "model": "ssne.Sala",
     "pk": 3,
     "fields": {
       "nome": "203",
-      "descricao": "Laboratório de informática"
+      "descricao": "Laboratório de informática",
+      "posicao_x": 55,
+      "posicao_y": 15
     }},
   {
     "model": "ssne.Sala",
     "pk": 4,
     "fields": {
       "nome": "204",
-      "descricao": "Laboratório de informática"
+      "descricao": "Laboratório de informática",
+      "posicao_x": 55,
+      "posicao_y": 35
     }},
   {
     "model": "ssne.Sala",
     "pk": 5,
     "fields": {
       "nome": "205",
-      "descricao": "Sala Multimídia"
+      "descricao": "Sala Multimídia",
+      "posicao_x": 65,
+      "posicao_y": 15
     }},
   {
     "model": "ssne.Sala",
     "pk": 6,
     "fields": {
       "nome": "206",
-      "descricao": "Laboratório de informática"
+      "descricao": "Laboratório de informática",
+      "posicao_x": 65,
+      "posicao_y": 35
     }},
   {
     "model": "ssne.Sala",
